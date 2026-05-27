@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-title" content="CEO Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CEO Tracker AI</title>
+<style>
+:root {
+  /* Claude Design Tokens */
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #161616;
+  --bg-tertiary: #1f1f1f;
+  --bg-card: #1a1a1a;
+  --border: #2a2a2a;
+  --border-light: #333333;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a3a3a3;
+  --text-tertiary: #737373;
+  --accent: #D97757;
+  --accent-hover: #C16548;
+  --accent-soft: rgba(217, 119, 87, 0.1);
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #ef4444;
+  --info: #60a5fa;
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.4);
+  
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+body {
+  padding: env(safe-area-inset-top, 0) 16px env(safe-area-inset-bottom, 16px) 16px;
+  padding-bottom: 80px;
+}
+
+.container { max-width: 600px; margin: 0 auto; padding-top: 12px; }
+
+/* === HEADER === */
+.app-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 0 20px;
+}
+.app-logo {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 22px; font-weight: 700;
+  color: var(--bg-primary);
+}
+.app-title-block { flex: 1; }
+.app-title {
+  font-family: var(--font-serif);
+  font-size: 19px; font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.app-subtitle {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+/* === BOTTOM NAV === */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10, 10, 10, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  display: flex; gap: 4px;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; padding: 10px 4px;
+  background: transparent; border: none;
+  color: var(--text-tertiary);
+  font-size: 11px; font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  transition: all 0.2s;
+}
+.nav-btn .icon { font-size: 20px; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active .icon { transform: scale(1.1); }
+
+/* === PAGES === */
+.page { display: none; animation: fadeIn 0.3s ease-out; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === CARDS === */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 16px; font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.card-subtitle {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* === GRADE CARD === */
+.grade-hero {
+  background: linear-gradient(180deg, var(--bg-card), var(--bg-secondary));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.grade-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent);
+}
+.grade-hero.l-10::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.grade-hero.l-9::before { background: linear-gradient(90deg, #ef4444, #f97316); }
+.grade-hero.l-8::before { background: linear-gradient(90deg, #f59e0b, #ec4899); }
+.grade-hero.l-7::before { background: linear-gradient(90deg, #10b981, #059669); }
+.grade-hero.l-5::before { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+.grade-hero.l-3::before { background: linear-gradient(90deg, #6b7280, #4b5563); }
+
+.grade-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.grade-number {
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.grade-max {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+.grade-status {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.grade-status .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* === INPUT GROUPS === */
+.input-block {
+  padding: 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+}
+.input-block.acc-amber { border-left: 3px solid var(--warning); }
+.input-block.acc-red { border-left: 3px solid var(--danger); }
+.input-block.acc-purple { border-left: 3px solid #a855f7; }
+.input-block.acc-blue { border-left: 3px solid var(--info); }
+.input-block.acc-green { border-left: 3px solid var(--success); }
+.input-block.acc-accent { border-left: 3px solid var(--accent); }
+
+.input-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+}
+.input-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.input-weight {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.input-target {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+input[type="number"], input[type="time"], input[type="text"], select, textarea {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+textarea { min-height: 70px; resize: vertical; }
+
+/* === DAY TYPE === */
+.day-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.day-btn {
+  padding: 12px 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.day-btn .emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+.day-btn .label { font-size: 11px; font-weight: 600; display: block; }
+.day-btn .time { font-size: 10px; color: var(--text-tertiary); display: block; margin-top: 2px; }
+.day-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.day-btn.active .time { color: var(--accent); }
+
+/* === SCALE 1-10 === */
+.scale-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.scale-btn {
+  padding: 9px 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.scale-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg-primary); }
+
+/* === YES/NO === */
+.yn-row { display: flex; gap: 6px; }
+.yn-btn {
+  flex: 1; padding: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.yn-btn.active.yes { background: rgba(74, 222, 128, 0.15); border-color: var(--success); color: var(--success); }
+.yn-btn.active.no { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: var(--danger); }
+
+.feedback {
+  font-size: 11px;
+  margin-top: 6px;
+  color: var(--text-tertiary);
+}
+
+/* === BUTTONS === */
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-primary { background: var(--accent); color: var(--bg-primary); width: 100%; }
+.btn-primary:active { background: var(--accent-hover); transform: scale(0.98); }
+.btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); width: 100%; margin-top: 8px; }
+.btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); width: 100%; margin-top: 8px; }
+.btn-small { padding: 6px 12px; font-size: 12px; }
+
+.toast {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--success);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* === AI CARD === */
+.ai-card {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-tertiary));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.ai-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--accent), #a855f7);
+}
+.ai-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.ai-icon {
+  width: 32px; height: 32px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.ai-title {
+  font-family: var(--font-serif);
+  font-size: 15px; font-weight: 600;
+}
+.ai-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.ai-body strong { color: var(--text-primary); font-weight: 600; }
+.ai-explanation {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* === BREAKDOWN === */
+.brk-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+}
+.brk-name { font-size: 12px; color: var(--text-secondary); }
+.brk-score {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* === STATS === */
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+.stat-name {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.stat-num {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.stat-hint {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* === CHARTS === */
+.chart-wrap {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-top: 10px;
+}
+.chart-canvas { width: 100%; height: 200px; display: block; }
+
+/* === HISTORY === */
+.hist-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+}
+.hist-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px;
+}
+.hist-grade {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bg-primary);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === JOURNAL === */
+.journal-box {
+  background: var(--accent-soft);
+  border: 1px solid rgba(217, 119, 87, 0.2);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.journal-box h3 {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.journal-text {
+  font-family: 'SF Mono', Monaco, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* === MODAL === */
+.modal-bg {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-bg.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h2 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+.modal label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+
+/* === ITEM === */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+}
+.list-item-content {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.list-item-content small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* === TREND === */
+.trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.trend-pill.up { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+.trend-pill.down { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+/* === COACH === */
+.coach-msg {
+  background: var(--bg-secondary);
+  border-left: 3px solid var(--accent);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.coach-msg strong { color: var(--text-primary); font-weight: 600; }
+
+/* === INSTALL PROMPT === */
+.install-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.install-banner-text {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.install-banner-text strong { color: var(--accent); }
+.btn-install {
+  background: var(--accent);
+  color: var(--bg-primary);
+  border: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* === SCROLLBARS === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner" style="display:none">
+  <div class="install-banner-text">
+    📲 <strong>Instalează aplicația</strong> pentru o experiență completă
+  </div>
+  <button class="btn-install" id="installBtn">Instalează</button>
+</div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="app-logo">C</div>
+  <div class="app-title-block">
+    <div class="app-title">CEO Tracker</div>
+    <div class="app-subtitle" id="dateDisplay">—</div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- PAGINA AZI -->
+<!-- ============================================= -->
+<div class="page active" id="page-today">
+
+<div class="grade-hero l-1" id="gradeCard">
+  <div class="grade-label">Nota Ta de Azi</div>
+  <div class="grade-number" id="gradeValue">—</div>
+  <div class="grade-max">din 10.00</div>
+  <div class="grade-status">
+    <span class="dot"></span>
+    <span id="gradeText">Completează datele</span>
+  </div>
+</div>
+
+<!-- COACH MESSAGE -->
+<div id="coachContainer"></div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Tipul Zilei</div>
+      <div class="card-subtitle">Target-ul de trezire se ajustează automat</div>
+    </div>
+  </div>
+  <div class="day-grid" id="daytypeSwitch"></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Datele Zilei</div>
+      <div class="card-subtitle">Introdu valorile pentru fiecare metrică</div>
+    </div>
+  </div>
+  <div id="metricsContainer"></div>
+  <button class="btn btn-primary" onclick="saveData()" style="margin-top:8px">Salvează Nota</button>
+  <div class="toast" id="savedMsg"></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Calculul Notei</div>
+      <div class="card-subtitle">Contribuția fiecărei metrici</div>
+    </div>
+  </div>
+  <div id="breakdownList"></div>
+</div>
+
+<div class="journal-box">
+  <h3>Pentru jurnal</h3>
+  <div class="journal-text" id="journalText">Completează datele pentru a vedea rezumatul</div>
+  <button class="btn btn-secondary btn-small" onclick="copyJournal()" style="margin-top:8px;width:auto;display:inline-flex">Copiază text</button>
+</div>
+
+</div>
+
+<!-- ============================================= -->
+<!-- PAGINA STATS -->
+<!-- ============================================= -->
+<div class="page" id="page-stats">
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Statistici</div>
+      <div class="card-subtitle">Analiza performanței tale</div>
+    </div>
+  </div>
+  
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-name">Medie 7 zile</div>
+      <div class="stat-num" id="avg7Days">—</div>
+      <div class="stat-hint">din 10.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-name">Recordul tău</div>
+      <div class="stat-num" id="bestGrade">—</div>
+      <div class="stat-hint" id="bestGradeDate">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-name">Streak</div>
+      <div class="stat-num" id="streakValue">0</div>
+      <div class="stat-hint">zile peste 7.0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-name">Total zile</div>
+      <div class="stat-num" id="totalDays">0</div>
+      <div class="stat-hint">tracking</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Evoluție Notă</div>
+      <div class="card-subtitle">Ultimele 30 zile</div>
+    </div>
+    <div id="trendBadge"></div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="chartGrades" class="chart-canvas"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Distribuție pe Nivele</div>
+      <div class="card-subtitle">Câte zile la fiecare nivel</div>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="chartLevels" class="chart-canvas"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Performanță pe Zile</div>
+      <div class="card-subtitle">Medie pentru fiecare zi a săptămânii</div>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="chartWeekday" class="chart-canvas"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Istoric Detaliat</div>
+      <div class="card-subtitle">Ultimele 30 înregistrări</div>
+    </div>
+  </div>
+  <div id="historyList"></div>
+</div>
+
+</div>
+
+<!-- ============================================= -->
+<!-- PAGINA AI -->
+<!-- ============================================= -->
+<div class="page" id="page-ai">
+
+<div class="ai-card">
+  <div class="ai-header">
+    <div class="ai-icon">🤖</div>
+    <div>
+      <div class="ai-title">AI Coach</div>
+      <div class="card-subtitle">Calculator inteligent de ponderi</div>
+    </div>
+  </div>
+  
+  <div class="ai-body">
+    <p style="margin-bottom:10px">Selectează obiectivul tău. AI-ul va analiza performanța ta și va ajusta ponderile pentru a te concentra pe ce contează.</p>
+    
+    <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:6px">Obiectivul tău:</label>
+    <select id="goalSelect" onchange="onGoalChange()" style="margin-bottom:8px">
+      <option value="">— Alege obiectiv —</option>
+      <option value="ceo">🚀 CEO/Antreprenor</option>
+      <option value="slabit">⚖️ Slăbit/Sănătate</option>
+      <option value="citit">📚 Citit mai mult</option>
+      <option value="productiv">💼 Productivitate maximă</option>
+      <option value="sportiv">💪 Sportiv/Fitness</option>
+      <option value="disciplina">🎯 Disciplină personală</option>
+      <option value="custom">✏️ Obiectiv personalizat</option>
+    </select>
+    <textarea id="goalCustom" placeholder="Descrie obiectivul tău în detaliu..." style="display:none"></textarea>
+    
+    <button class="btn btn-primary" onclick="recalculateAI()" style="margin-top:12px">
+      Recalculează cu AI
+    </button>
+    
+    <div class="ai-explanation" id="aiExplanation" style="display:none"></div>
+  </div>
+</div>
+
+<!-- COACH DAILY -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Coach Personal</div>
+      <div class="card-subtitle">Sfaturi adaptate pentru tine</div>
+    </div>
+  </div>
+  <div id="coachAdvice"></div>
+</div>
+
+<!-- PATTERNS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Pattern-uri Detectate</div>
+      <div class="card-subtitle">Tipare descoperite de AI</div>
+    </div>
+  </div>
+  <div id="patternsContainer"></div>
+</div>
+
+<!-- CORRELATIONS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Corelații</div>
+      <div class="card-subtitle">Cum se influențează metricile</div>
+    </div>
+  </div>
+  <div id="correlationsContainer"></div>
+</div>
+
+<!-- PREDICTIONS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Predicție Viitor</div>
+      <div class="card-subtitle">Unde ajungi în 30/90/365 zile</div>
+    </div>
+  </div>
+  <div id="predictionsContainer"></div>
+</div>
+
+<!-- WEIGHTS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Ponderi Actuale</div>
+      <div class="card-subtitle">Calculate de AI</div>
+    </div>
+  </div>
+  <div id="weightsDisplay"></div>
+</div>
+
+<!-- PERFORMANCE -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Performanță pe Metrici</div>
+      <div class="card-subtitle">Scor mediu și tendință</div>
+    </div>
+  </div>
+  <div id="performanceAnalysis"></div>
+</div>
+
+</div>
+
+<!-- ============================================= -->
+<!-- PAGINA SETARI -->
+<!-- ============================================= -->
+<div class="page" id="page-settings">
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Notificări</div>
+      <div class="card-subtitle">Memento-uri pe telefon</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="enableNotifications()" id="notifBtn">
+    Activează Notificările
+  </button>
+  <div class="card-subtitle" style="margin-top:8px" id="notifStatus">Status: necunoscut</div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Metricile Mele</div>
+      <div class="card-subtitle">Cele standard nu pot fi șterse</div>
+    </div>
+  </div>
+  <div id="metricsListSettings"></div>
+  <button class="btn btn-primary" onclick="openMetricModal()" style="margin-top:10px">Adaugă Metrică Nouă</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Tipurile Mele de Zi</div>
+      <div class="card-subtitle">Cele 3 standard nu pot fi șterse</div>
+    </div>
+  </div>
+  <div id="dayTypesListSettings"></div>
+  <button class="btn btn-primary" onclick="openDayTypeModal()" style="margin-top:10px">Adaugă Tip Zi</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Backup & Restaurare</div>
+      <div class="card-subtitle">Salvare permanentă a datelor</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="exportData()">Export Date (JSON)</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Date</button>
+  <button class="btn btn-danger" onclick="resetData()">Șterge Toate Datele</button>
+</div>
+
+<div class="card" style="text-align:center;padding:20px">
+  <div class="card-subtitle">CEO Tracker AI v2.0</div>
+  <div class="card-subtitle" style="margin-top:4px">Made with care, design Claude</div>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" data-tab="today" onclick="switchTab('today', this)">
+    <span class="icon">📝</span>
+    <span>Azi</span>
+  </button>
+  <button class="nav-btn" data-tab="stats" onclick="switchTab('stats', this)">
+    <span class="icon">📊</span>
+    <span>Stats</span>
+  </button>
+  <button class="nav-btn" data-tab="ai" onclick="switchTab('ai', this)">
+    <span class="icon">🤖</span>
+    <span>AI</span>
+  </button>
+  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
+    <span class="icon">⚙️</span>
+    <span>Setări</span>
+  </button>
+</div>
+
+<!-- MODAL METRIC -->
+<div class="modal-bg" id="metricModal">
+  <div class="modal">
+    <h2>Adaugă Metrică Nouă</h2>
+    <label>Nume metrică:</label>
+    <input type="text" id="newMetricName" placeholder="ex: Minute exercițiu fizic">
+    <label>Emoji:</label>
+    <input type="text" id="newMetricEmoji" placeholder="💪" maxlength="2">
+    <label>Tipul de input:</label>
+    <select id="newMetricType">
+      <option value="number">🔢 Număr</option>
+      <option value="time">⏰ Oră</option>
+      <option value="yesno">✅ Da/Nu</option>
+      <option value="scale">📊 Scală 1-10</option>
+    </select>
+    <label>Target (valoarea ideală):</label>
+    <input type="text" id="newMetricTarget" placeholder="ex: 30">
+    <label>Direcția:</label>
+    <select id="newMetricDirection">
+      <option value="higher">📈 Cu cât mai mult, cu atât mai bine</option>
+      <option value="lower">📉 Cu cât mai puțin, cu atât mai bine</option>
+      <option value="exact">🎯 Exact la target</option>
+    </select>
+    <button class="btn btn-primary" onclick="addCustomMetric()" style="margin-top:16px">Adaugă</button>
+    <button class="btn btn-secondary" onclick="closeMetricModal()">Anulează</button>
+  </div>
+</div>
+
+<!-- MODAL DAY TYPE -->
+<div class="modal-bg" id="dayTypeModal">
+  <div class="modal">
+    <h2>Adaugă Tip de Zi</h2>
+    <label>Nume:</label>
+    <input type="text" id="newDayName" placeholder="ex: Sâmbătă lucru">
+    <label>Emoji:</label>
+    <input type="text" id="newDayEmoji" placeholder="🏪" maxlength="2">
+    <label>Target trezire:</label>
+    <input type="time" id="newDayTrezire" value="07:00">
+    <label>Target culcare:</label>
+    <input type="time" id="newDayCulcare" value="22:30">
+    <button class="btn btn-primary" onclick="addCustomDayType()" style="margin-top:16px">Adaugă</button>
+    <button class="btn btn-secondary" onclick="closeDayTypeModal()">Anulează</button>
+  </div>
+</div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
